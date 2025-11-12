@@ -1,0 +1,11 @@
+Company,Primary_Strength,Primary_Weakness,Best_For,Key_Customers
+Blotout,"Fast setup, affordable for e-commerce",Limited integrations vs competitors,"E-commerce brands, Shopify stores","Ruggable, Spanx, TrueClassic (700+)"
+Hightouch,Warehouse-native composable architecture,Requires data warehouse,Data-mature enterprises with warehouses,"AXS, Cars.com, Gamestop, Petsmart"
+Segment,Market leader with most integrations,Expensive MTU-based pricing,Growing businesses needing flexibility,"IBM, Instacart, Bonobos"
+mParticle,Mobile app data specialization,Long implementation time,Mobile-first apps,"Airbnb, Venmo, Spotify"
+Tealium,Enterprise tag management + CDP,"Complex setup, high cost",Large enterprises with complex stacks,"Paramount, Marriott, Samsung"
+RudderStack,"Open-source, warehouse-first",Technical setup required,Technical teams wanting control,Various startups and enterprises
+BlueConic,Marketer-friendly UI with privacy,"Custom pricing, limited transparency",Marketers needing real-time activation,"Heineken, Forbes, Moen"
+Amperity,AI-powered identity resolution,Very long implementation (6+ months),Enterprise retailers with offline data,"Alaska Airlines, Starbucks, Gap, Nordstrom"
+ActionIQ,Hybrid architecture flexibility,"High cost, complex implementation",Large enterprises needing customization,Enterprise retail brands
+Zeotap,AI-powered with fast deployment,Smaller integration ecosystem,European enterprises needing compliance,"Virgin Media O2, REWE, Audi"

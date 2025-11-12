@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blotout - Competitive Market Analysis Dashboard</title>
+    <style>
+        :root {
+            --primary-navy: #1e3a5f;
+            --dark-navy: #0f2439;
+            --light-blue: #4a90e2;
+            --accent-blue: #3b82f6;
+            --gray-text: #6b7280;
+            --gray-light: #f3f4f6;
+            --gray-border: #e5e7eb;
+            --white: #ffffff;
+            --success-green: #10b981;
+            --warning-yellow: #fbbf24;
+            --danger-red: #ef4444;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2439 0%, #1e3a5f 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 120px;
+            height: auto;
+        }
+
+        .header-text h1 {
+            color: var(--primary-navy);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            color: var(--gray-text);
+            font-size: 14px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            color: var(--light-blue);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            color: var(--gray-text);
+            font-size: 12px;
+        }
+
+        /* Tabs */
+        .tabs {
+            background: white;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--gray-text);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-button:hover {
+            background: var(--gray-light);
+        }
+
+        .tab-button.active {
+            background: var(--primary-navy);
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .card-title {
+            color: var(--primary-navy);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--light-blue) 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-card h3 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Competitor Grid */
+        .competitor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .competitor-card {
+            background: white;
+            border: 2px solid var(--gray-border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .competitor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--light-blue);
+        }
+
+        .competitor-card.blotout {
+            border-color: var(--light-blue);
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(74, 144, 226, 0.05) 100%);
+        }
+
+        .competitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .competitor-name {
+            color: var(--primary-navy);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .competitor-badge {
+            background: var(--light-blue);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .competitor-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .info-label {
+            color: var(--gray-text);
+        }
+
+        .info-value {
+            color: var(--primary-navy);
+            font-weight: 600;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--gray-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: var(--primary-navy);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-border);
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: var(--gray-light);
+        }
+
+        tr.highlight {
+            background: linear-gradient(90deg, rgba(74, 144, 226, 0.1) 0%, rgba(30, 58, 95, 0.05) 100%);
+        }
+
+        .sort-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-left: 4px;
+            font-size: 12px;
+        }
+
+        /* Feature Matrix */
+        .feature-cell {
+            text-align: center;
+        }
+
+        .feature-check {
+            color: var(--success-green);
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .feature-cross {
+            color: var(--danger-red);
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .feature-partial {
+            color: var(--warning-yellow);
+            font-size: 13px;
+        }
+
+        /* Use Case Heatmap */
+        .heatmap-table {
+            width: 100%;
+        }
+
+        .heatmap-cell {
+            text-align: center;
+            padding: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.05);
+        }
+
+        .heatmap-0 { background: #fee; color: #991b1b; }
+        .heatmap-1 { background: #fef3c7; color: #92400e; }
+        .heatmap-2 { background: #d1fae5; color: #065f46; }
+        .heatmap-3 { background: #a7f3d0; color: #064e3b; }
+
+        /* Positioning Cards */
+        .positioning-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .positioning-card {
+            background: white;
+            border: 2px solid var(--gray-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .positioning-card h4 {
+            color: var(--primary-navy);
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        .positioning-section {
+            margin-bottom: 12px;
+        }
+
+        .positioning-section strong {
+            color: var(--gray-text);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .positioning-section p {
+            color: var(--primary-navy);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 32px;
+            position: relative;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: var(--gray-light);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--gray-text);
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        /* Search & Filter */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input, .filter-select {
+            padding: 10px 16px;
+            border: 2px solid var(--gray-border);
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--light-blue);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--light-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-navy);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-navy);
+            border: 2px solid var(--primary-navy);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-navy);
+            color: white;
+        }
+
+        /* Insights Panel */
+        .insights-panel {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning-yellow);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .insights-panel h3 {
+            color: var(--primary-navy);
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insights-panel ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .insights-panel li {
+            color: #92400e;
+            font-size: 14px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .insights-panel li:before {
+            content: "💡";
+            position: absolute;
+            left: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                width: 100%;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                font-size: 12px;
+            }
+        }
+
+        /* Price indicator */
+        .price-bar {
+            height: 24px;
+            background: var(--light-blue);
+            border-radius: 4px;
+            margin-top: 4px;
+            position: relative;
+        }
+
+        .price-low { width: 20%; background: var(--success-green); }
+        .price-medium { width: 50%; background: var(--warning-yellow); }
+        .price-high { width: 80%; background: var(--danger-red); }
+        .price-custom { width: 100%; background: var(--gray-text); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="https://pplx-res.cloudinary.com/image/upload/v1762922362/search_images/695c55ac40267ed683107fb7d363619995949a65.jpg" alt="Blotout Logo" class="logo">
+                    <div class="header-text">
+                        <h1>Competitive Market Analysis Dashboard</h1>
+                        <p>Last Updated: November 12, 2025</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">10</div>
+                        <div class="stat-label">Competitors</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">700+</div>
+                        <div class="stat-label">Merchants</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">15min</div>
+                        <div class="stat-label">Setup Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('market-overview')">Market Overview</button>
+            <button class="tab-button" onclick="switchTab('pricing')">Pricing Comparison</button>
+            <button class="tab-button" onclick="switchTab('features')">Feature Matrix</button>
+            <button class="tab-button" onclick="switchTab('positioning')">Market Positioning</button>
+            <button class="tab-button" onclick="switchTab('use-cases')">Use Case Fit</button>
+        </div>
+
+        <!-- Tab 1: Market Overview -->
+        <div id="market-overview" class="tab-content active">
+            <div class="insights-panel">
+                <h3>🎯 Key Insights</h3>
+                <ul>
+                    <li>Blotout offers the fastest setup time at just 15 minutes, compared to weeks or months for most competitors</li>
+                    <li>At $60/month starting price, Blotout is the most affordable entry point in the CDP market</li>
+                    <li>700+ merchants trust Blotout, including major brands like Ruggable, Spanx, and TrueClassic</li>
+                    <li>Built-in bot protection sets Blotout apart from competitors who lack this critical feature</li>
+                </ul>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>SMB to Mid-Market</h3>
+                    <p>Target Market Position</p>
+                </div>
+                <div class="summary-card">
+                    <h3>$3.13M</h3>
+                    <p>Total Funding</p>
+                </div>
+                <div class="summary-card">
+                    <h3>#1</h3>
+                    <p>Fastest Setup (15 min)</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Competitive Landscape</h2>
+                    <div class="controls">
+                        <input type="text" class="search-input" id="companySearch" placeholder="Search companies..." oninput="filterCompanies()">
+                    </div>
+                </div>
+                <div class="competitor-grid" id="competitorGrid"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Pricing Comparison -->
+        <div id="pricing" class="tab-content">
+            <div class="insights-panel">
+                <h3>💰 Pricing Insights</h3>
+                <ul>
+                    <li>Blotout offers transparent, predictable pricing starting at just $60/month</li>
+                    <li>Most enterprise competitors require custom pricing with 6-figure annual commitments</li>
+                    <li>30-day free trial available - no credit card required</li>
+                    <li>Event-based pricing model provides better cost control than MTU-based pricing</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Pricing Comparison Table</h2>
+                    <button class="btn" onclick="sortPricingTable()">Sort by Price</button>
+                </div>
+                <div class="table-container">
+                    <table id="pricingTable">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Starting Price</th>
+                                <th>Mid-Tier</th>
+                                <th>Pricing Model</th>
+                                <th>Free Trial</th>
+                                <th>Value Proposition</th>
+                                <th>Price Range</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pricingTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Features Matrix -->
+        <div id="features" class="tab-content">
+            <div class="insights-panel">
+                <h3>⚡ Feature Highlights</h3>
+                <ul>
+                    <li>Blotout is the only CDP with built-in bot protection - critical for e-commerce accuracy</li>
+                    <li>Zero-code setup specifically designed for Shopify and e-commerce platforms</li>
+                    <li>First-party ID Graph enables accurate cross-device tracking without third-party cookies</li>
+                    <li>Real-time data collection ensures immediate insights and activation</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Comprehensive Feature Comparison</h2>
+                </div>
+                <div class="table-container">
+                    <table id="featuresTable">
+                        <thead>
+                            <tr id="featuresHeader"></tr>
+                        </thead>
+                        <tbody id="featuresTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Market Positioning -->
+        <div id="positioning" class="tab-content">
+            <div class="insights-panel">
+                <h3>🎪 Positioning Insights</h3>
+                <ul>
+                    <li>Blotout is positioned as the fastest, most affordable CDP for e-commerce brands</li>
+                    <li>Perfect fit for Shopify merchants and DTC brands needing quick implementation</li>
+                    <li>Major brands like Ruggable, Spanx, and TrueClassic trust Blotout for their data needs</li>
+                    <li>Strong focus on privacy compliance and first-party data strategy</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Market Positioning Analysis</h2>
+                </div>
+                <div class="positioning-grid" id="positioningGrid"></div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Use Case Fit -->
+        <div id="use-cases" class="tab-content">
+            <div class="insights-panel">
+                <h3>🎯 Use Case Insights</h3>
+                <ul>
+                    <li>Blotout excels in E-commerce Optimization and Marketing Attribution</li>
+                    <li>Purpose-built for online retailers who need accurate conversion tracking</li>
+                    <li>Real-time personalization capabilities drive increased conversion rates</li>
+                    <li>Privacy-first approach ensures compliance while maximizing data value</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Use Case Fit Heatmap</h2>
+                    <div style="display: flex; gap: 16px; align-items: center; font-size: 12px;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div style="width: 16px; height: 16px; background: #fee;"></div>
+                            <span>Low</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div style="width: 16px; height: 16px; background: #fef3c7;"></div>
+                            <span>Medium</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div style="width: 16px; height: 16px; background: #d1fae5;"></div>
+                            <span>High</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <div style="width: 16px; height: 16px; background: #a7f3d0;"></div>
+                            <span>Excellent</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="heatmap-table" id="useCaseTable">
+                        <thead>
+                            <tr id="useCaseHeader"></tr>
+                        </thead>
+                        <tbody id="useCaseTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const companiesData = [
+            {company: "Blotout", founded: 2019, headquarters: "Fremont, CA", company_size: "11-50", total_funding: "$3.13M", cdp_type: "Server-side First-party", target_market: "SMB to Mid-Market"},
+            {company: "Hightouch", founded: 2019, headquarters: "San Francisco, CA", company_size: "200+", total_funding: "$114M+", cdp_type: "Composable CDP", target_market: "Mid-Market to Enterprise"},
+            {company: "Segment (Twilio)", founded: 2011, headquarters: "San Francisco, CA", company_size: "1000+", total_funding: "$283M (Pre-Acq)", cdp_type: "Traditional CDP", target_market: "SMB to Enterprise"},
+            {company: "mParticle", founded: 2013, headquarters: "New York, NY", company_size: "500+", total_funding: "$150M+", cdp_type: "Traditional CDP", target_market: "Enterprise"},
+            {company: "Tealium", founded: 2008, headquarters: "San Diego, CA", company_size: "500+", total_funding: "$168M+", cdp_type: "Traditional CDP", target_market: "Enterprise"},
+            {company: "RudderStack", founded: 2019, headquarters: "San Francisco, CA", company_size: "100-200", total_funding: "$70M+", cdp_type: "Warehouse-first CDP", target_market: "SMB to Enterprise"},
+            {company: "BlueConic", founded: 2010, headquarters: "Boston, MA", company_size: "200+", total_funding: "$110M+", cdp_type: "Traditional CDP", target_market: "Mid-Market to Enterprise"},
+            {company: "Amperity", founded: 2016, headquarters: "Seattle, WA", company_size: "300+", total_funding: "$187M+", cdp_type: "Enterprise CDP", target_market: "Enterprise"},
+            {company: "ActionIQ", founded: 2014, headquarters: "New York, NY", company_size: "200+", total_funding: "$100M+", cdp_type: "Enterprise CDP", target_market: "Enterprise"},
+            {company: "Zeotap", founded: 2014, headquarters: "Berlin, Germany", company_size: "200+", total_funding: "$140M+", cdp_type: "AI-powered CDP", target_market: "Mid-Market to Enterprise"}
+        ];
+
+        const pricingData = [
+            {company: "Blotout", starting_price: "$60", mid_tier: "$400", pricing_model: "Event-based", free_trial: "Yes (30-day)", value_prop: "Affordable, Fast setup"},
+            {company: "Hightouch", starting_price: "$0 (Free tier)", mid_tier: "Custom", pricing_model: "Event-based", free_trial: "Yes", value_prop: "Warehouse-native"},
+            {company: "Segment (Twilio)", starting_price: "$120", mid_tier: "$120-$10K+", pricing_model: "MTU-based", free_trial: "Yes (Free tier)", value_prop: "Market leader"},
+            {company: "mParticle", starting_price: "Custom", mid_tier: "Custom", pricing_model: "Custom", free_trial: "No", value_prop: "Mobile-focused"},
+            {company: "Tealium", starting_price: "$50K/year", mid_tier: "Custom", pricing_model: "Event-based", free_trial: "No", value_prop: "Tag management"},
+            {company: "RudderStack", starting_price: "$0 (Open-source)", mid_tier: "$500-$1,425", pricing_model: "Event-based", free_trial: "Yes (Open-source)", value_prop: "Open-source"},
+            {company: "BlueConic", starting_price: "Custom", mid_tier: "Custom", pricing_model: "Custom", free_trial: "No", value_prop: "Marketer-friendly"},
+            {company: "Amperity", starting_price: "Custom", mid_tier: "Custom", pricing_model: "Profile-based", free_trial: "No", value_prop: "Enterprise scale"},
+            {company: "ActionIQ", starting_price: "Custom", mid_tier: "Custom", pricing_model: "Profile/Event-based", free_trial: "No", value_prop: "Hybrid architecture"},
+            {company: "Zeotap", starting_price: "Custom", mid_tier: "Custom", pricing_model: "Custom", free_trial: "No", value_prop: "AI-powered, 3x faster"}
+        ];
+
+        const featuresData = {
+            features: ["Server-side Tracking", "First-party ID Graph", "Identity Resolution", "Real-time Data Collection", "Bot Protection", "Consent Management", "Zero-code Setup", "Warehouse Integration", "Event Transformation", "Multi-channel Activation", "Predictive Analytics/AI", "Tag Management", "HIPAA Compliance", "Setup Time", "Number of Integrations"],
+            blotout: ["✓", "✓", "✓", "✓", "✓", "✓", "✓", "Limited", "✓", "✓ (55+)", "Limited", "✗", "Available", "15 mins", "55+"],
+            hightouch: ["✓", "✓", "✓", "✓", "✗", "✓", "Limited", "✓✓✓", "✓", "✓ (200+)", "✓ (AI Decisioning)", "✗", "✓", "Days", "200+"],
+            segment: ["✓", "✓", "✓", "✓", "✗", "✓", "Limited", "✓", "✓", "✓ (400+)", "Limited", "✓", "Add-on", "Weeks", "400+"],
+            mparticle: ["✓", "✓", "✓✓", "✓", "✗", "✓", "✗", "✓", "✓", "✓ (300+)", "✓ (Cortex)", "✗", "Custom", "Months", "300+"],
+            tealium: ["✓", "✓", "✓", "✓", "✗", "✓", "✗", "✓", "✓", "✓ (1300+)", "✓ (Predict ML)", "✓✓", "✓", "Months", "1300+"],
+            rudderstack: ["✓", "✓", "✓", "✓", "✗", "✓", "✗", "✓✓✓", "✓", "✓ (180+)", "✗", "✗", "Enterprise", "Days-Weeks", "180+"],
+            blueconic: ["✓", "✓", "✓", "✓", "✗", "✓✓", "✗", "Limited", "✓", "✓ (200+)", "✓", "✗", "✓", "Weeks", "200+"],
+            amperity: ["✓", "✓✓", "✓✓✓", "✓", "✗", "✓", "✗", "✓✓", "✓", "✓ (200+)", "✓✓ (Patented ML)", "✗", "✓", "3-6 months", "200+"],
+            actioniq: ["✓", "✓", "✓", "✓", "✗", "✓", "✗", "✓✓", "✓", "✓ (150+)", "✓", "✗", "Custom", "4-6 months", "150+"],
+            zeotap: ["✓", "✓✓", "✓✓", "✓", "✗", "✓✓", "✗", "✓", "✓", "✓ (100+)", "✓✓ (ZeoAI)", "✗", "✓", "8 weeks", "100+"]
+        };
+
+        const positioningData = [
+            {company: "Blotout", strength: "Fast setup, affordable for e-commerce", weakness: "Limited integrations vs competitors", best_for: "E-commerce brands, Shopify stores", customers: "Ruggable, Spanx, TrueClassic (700+)"},
+            {company: "Hightouch", strength: "Warehouse-native composable architecture", weakness: "Requires data warehouse", best_for: "Data-mature enterprises with warehouses", customers: "AXS, Cars.com, Gamestop, Petsmart"},
+            {company: "Segment (Twilio)", strength: "Market leader with most integrations", weakness: "Expensive MTU-based pricing", best_for: "Growing businesses needing flexibility", customers: "IBM, Instacart, Bonobos"},
+            {company: "mParticle", strength: "Mobile app data specialization", weakness: "Long implementation time", best_for: "Mobile-first apps", customers: "Airbnb, Venmo, Spotify"},
+            {company: "Tealium", strength: "Enterprise tag management + CDP", weakness: "Complex setup, high cost", best_for: "Large enterprises with complex stacks", customers: "Paramount, Marriott, Samsung"},
+            {company: "RudderStack", strength: "Open-source, warehouse-first", weakness: "Technical setup required", best_for: "Technical teams wanting control", customers: "Various startups and enterprises"},
+            {company: "BlueConic", strength: "Marketer-friendly UI with privacy", weakness: "Custom pricing, limited transparency", best_for: "Marketers needing real-time activation", customers: "Heineken, Forbes, Moen"},
+            {company: "Amperity", strength: "AI-powered identity resolution", weakness: "Very long implementation (6+ months)", best_for: "Enterprise retailers with offline data", customers: "Alaska Airlines, Starbucks, Gap, Nordstrom"},
+            {company: "ActionIQ", strength: "Hybrid architecture flexibility", weakness: "High cost, complex implementation", best_for: "Large enterprises needing customization", customers: "Enterprise retail brands"},
+            {company: "Zeotap", strength: "AI-powered with fast deployment", weakness: "Smaller integration ecosystem", best_for: "European enterprises needing compliance", customers: "Virgin Media O2, REWE, Audi"}
+        ];
+
+        const useCaseData = {
+            categories: ["E-commerce Optimization", "Mobile App Analytics", "Omnichannel Marketing", "Real-time Personalization", "Warehouse Activation", "Privacy Compliance", "Marketing Attribution", "Customer 360", "Predictive Analytics", "Journey Orchestration"],
+            blotout: [3, 1, 2, 2, 0, 2, 3, 2, 0, 1],
+            hightouch: [2, 1, 3, 3, 3, 2, 2, 3, 3, 2],
+            segment: [2, 2, 3, 2, 2, 2, 2, 3, 1, 2],
+            tealium: [2, 2, 3, 3, 2, 3, 2, 3, 2, 3],
+            amperity: [3, 1, 3, 2, 2, 2, 2, 3, 3, 2]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCompetitorGrid();
+            renderPricingTable();
+            renderFeaturesTable();
+            renderPositioningGrid();
+            renderUseCaseHeatmap();
+        });
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render Competitor Grid
+        function renderCompetitorGrid() {
+            const grid = document.getElementById('competitorGrid');
+            grid.innerHTML = companiesData.map(company => `
+                <div class="competitor-card ${company.company === 'Blotout' ? 'blotout' : ''}" onclick="showCompanyDetails('${company.company}')">
+                    <div class="competitor-header">
+                        <div class="competitor-name">${company.company}</div>
+                        ${company.company === 'Blotout' ? '<span class="competitor-badge">YOU</span>' : ''}
+                    </div>
+                    <div class="competitor-info">
+                        <div class="info-row">
+                            <span class="info-label">Founded:</span>
+                            <span class="info-value">${company.founded}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">HQ:</span>
+                            <span class="info-value">${company.headquarters}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Size:</span>
+                            <span class="info-value">${company.company_size}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Funding:</span>
+                            <span class="info-value">${company.total_funding}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Type:</span>
+                            <span class="info-value">${company.cdp_type}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Market:</span>
+                            <span class="info-value">${company.target_market}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter Companies
+        function filterCompanies() {
+            const searchTerm = document.getElementById('companySearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.competitor-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        // Render Pricing Table
+        function renderPricingTable() {
+            const tbody = document.getElementById('pricingTableBody');
+            tbody.innerHTML = pricingData.map(item => {
+                let priceClass = 'price-custom';
+                if (item.starting_price.includes('$0') || item.starting_price.includes('$60')) {
+                    priceClass = 'price-low';
+                } else if (item.starting_price.includes('$120')) {
+                    priceClass = 'price-medium';
+                } else if (item.starting_price.includes('$50K')) {
+                    priceClass = 'price-high';
+                }
+                
+                return `
+                    <tr class="${item.company === 'Blotout' ? 'highlight' : ''}">
+                        <td><strong>${item.company}</strong></td>
+                        <td>${item.starting_price}</td>
+                        <td>${item.mid_tier}</td>
+                        <td>${item.pricing_model}</td>
+                        <td>${item.free_trial}</td>
+                        <td>${item.value_prop}</td>
+                        <td><div class="price-bar ${priceClass}"></div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Sort Pricing Table
+        let pricingSorted = false;
+        function sortPricingTable() {
+            const sorted = [...pricingData].sort((a, b) => {
+                const priceA = a.starting_price.includes('Custom') ? 999999 : parseInt(a.starting_price.replace(/[^0-9]/g, '')) || 0;
+                const priceB = b.starting_price.includes('Custom') ? 999999 : parseInt(b.starting_price.replace(/[^0-9]/g, '')) || 0;
+                return pricingSorted ? priceB - priceA : priceA - priceB;
+            });
+            
+            pricingSorted = !pricingSorted;
+            const tbody = document.getElementById('pricingTableBody');
+            tbody.innerHTML = sorted.map(item => {
+                let priceClass = 'price-custom';
+                if (item.starting_price.includes('$0') || item.starting_price.includes('$60')) {
+                    priceClass = 'price-low';
+                } else if (item.starting_price.includes('$120')) {
+                    priceClass = 'price-medium';
+                } else if (item.starting_price.includes('$50K')) {
+                    priceClass = 'price-high';
+                }
+                
+                return `
+                    <tr class="${item.company === 'Blotout' ? 'highlight' : ''}">
+                        <td><strong>${item.company}</strong></td>
+                        <td>${item.starting_price}</td>
+                        <td>${item.mid_tier}</td>
+                        <td>${item.pricing_model}</td>
+                        <td>${item.free_trial}</td>
+                        <td>${item.value_prop}</td>
+                        <td><div class="price-bar ${priceClass}"></div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Features Table
+        function renderFeaturesTable() {
+            const companies = ['Blotout', 'Hightouch', 'Segment', 'mParticle', 'Tealium', 'RudderStack', 'BlueConic', 'Amperity', 'ActionIQ', 'Zeotap'];
+            const companyKeys = ['blotout', 'hightouch', 'segment', 'mparticle', 'tealium', 'rudderstack', 'blueconic', 'amperity', 'actioniq', 'zeotap'];
+            
+            const header = document.getElementById('featuresHeader');
+            header.innerHTML = '<th>Feature</th>' + companies.map((c, i) => 
+                `<th style="background: ${c === 'Blotout' ? '#4a90e2' : 'var(--primary-navy)'}">${c}</th>`
+            ).join('');
+            
+            const tbody = document.getElementById('featuresTableBody');
+            tbody.innerHTML = featuresData.features.map((feature, i) => {
+                const cells = companyKeys.map(key => {
+                    const value = featuresData[key][i];
+                    let cellClass = 'feature-cell';
+                    let displayValue = value;
+                    
+                    if (value === '✓' || value.startsWith('✓')) {
+                        cellClass += ' feature-check';
+                    } else if (value === '✗') {
+                        cellClass += ' feature-cross';
+                    } else if (value.includes('Limited') || value.includes('Add-on') || value.includes('Custom') || value.includes('Available')) {
+                        cellClass += ' feature-partial';
+                    }
+                    
+                    return `<td class="${cellClass}">${displayValue}</td>`;
+                }).join('');
+                
+                return `<tr><td><strong>${feature}</strong></td>${cells}</tr>`;
+            }).join('');
+        }
+
+        // Render Positioning Grid
+        function renderPositioningGrid() {
+            const grid = document.getElementById('positioningGrid');
+            grid.innerHTML = positioningData.map(item => `
+                <div class="positioning-card">
+                    <h4>${item.company}</h4>
+                    <div class="positioning-section">
+                        <strong>Strength</strong>
+                        <p>${item.strength}</p>
+                    </div>
+                    <div class="positioning-section">
+                        <strong>Weakness</strong>
+                        <p>${item.weakness}</p>
+                    </div>
+                    <div class="positioning-section">
+                        <strong>Best For</strong>
+                        <p>${item.best_for}</p>
+                    </div>
+                    <div class="positioning-section">
+                        <strong>Key Customers</strong>
+                        <p>${item.customers}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Use Case Heatmap
+        function renderUseCaseHeatmap() {
+            const companies = ['Blotout', 'Hightouch', 'Segment', 'Tealium', 'Amperity'];
+            const companyKeys = ['blotout', 'hightouch', 'segment', 'tealium', 'amperity'];
+            
+            const header = document.getElementById('useCaseHeader');
+            header.innerHTML = '<th>Use Case</th>' + companies.map(c => 
+                `<th style="background: ${c === 'Blotout' ? '#4a90e2' : 'var(--primary-navy)'}">${c}</th>`
+            ).join('');
+            
+            const tbody = document.getElementById('useCaseTableBody');
+            tbody.innerHTML = useCaseData.categories.map((category, i) => {
+                const cells = companyKeys.map(key => {
+                    const value = useCaseData[key][i];
+                    const labels = ['Not Available', 'Basic', 'Good', 'Excellent'];
+                    return `<td class="heatmap-cell heatmap-${value}" title="${labels[value]}">${labels[value]}</td>`;
+                }).join('');
+                
+                return `<tr><td><strong>${category}</strong></td>${cells}</tr>`;
+            }).join('');
+        }
+
+        // Show Company Details Modal
+        function showCompanyDetails(companyName) {
+            const company = companiesData.find(c => c.company === companyName);
+            const pricing = pricingData.find(p => p.company === companyName);
+            const positioning = positioningData.find(p => p.company === companyName);
+            
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <h2 style="color: var(--primary-navy); margin-bottom: 24px;">${companyName}</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--light-blue); font-size: 16px; margin-bottom: 12px;">Company Overview</h3>
+                    <div style="display: grid; gap: 12px;">
+                        <div class="info-row">
+                            <span class="info-label">Founded:</span>
+                            <span class="info-value">${company.founded}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Headquarters:</span>
+                            <span class="info-value">${company.headquarters}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Company Size:</span>
+                            <span class="info-value">${company.company_size}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Total Funding:</span>
+                            <span class="info-value">${company.total_funding}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">CDP Type:</span>
+                            <span class="info-value">${company.cdp_type}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Target Market:</span>
+                            <span class="info-value">${company.target_market}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: var(--light-blue); font-size: 16px; margin-bottom: 12px;">Pricing</h3>
+                    <div style="display: grid; gap: 12px;">
+                        <div class="info-row">
+                            <span class="info-label">Starting Price:</span>
+                            <span class="info-value">${pricing.starting_price}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Mid-Tier:</span>
+                            <span class="info-value">${pricing.mid_tier}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Pricing Model:</span>
+                            <span class="info-value">${pricing.pricing_model}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Free Trial:</span>
+                            <span class="info-value">${pricing.free_trial}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Value Proposition:</span>
+                            <span class="info-value">${pricing.value_prop}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="color: var(--light-blue); font-size: 16px; margin-bottom: 12px;">Market Positioning</h3>
+                    <div style="display: grid; gap: 12px;">
+                        <div>
+                            <strong style="color: var(--gray-text); font-size: 12px;">STRENGTH</strong>
+                            <p style="color: var(--primary-navy); margin-top: 4px;">${positioning.strength}</p>
+                        </div>
+                        <div>
+                            <strong style="color: var(--gray-text); font-size: 12px;">WEAKNESS</strong>
+                            <p style="color: var(--primary-navy); margin-top: 4px;">${positioning.weakness}</p>
+                        </div>
+                        <div>
+                            <strong style="color: var(--gray-text); font-size: 12px;">BEST FOR</strong>
+                            <p style="color: var(--primary-navy); margin-top: 4px;">${positioning.best_for}</p>
+                        </div>
+                        <div>
+                            <strong style="color: var(--gray-text); font-size: 12px;">KEY CUSTOMERS</strong>
+                            <p style="color: var(--primary-navy); margin-top: 4px;">${positioning.customers}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        // Close Modal
+        function closeModal(event) {
+            if (!event || event.target.id === 'modal') {
+                document.getElementById('modal').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

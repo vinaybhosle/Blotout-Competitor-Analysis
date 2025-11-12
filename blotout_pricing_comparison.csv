@@ -1,0 +1,11 @@
+Company,Starting_Price_Monthly,Mid_Tier_Price,Pricing_Model,Free_Trial,Value_Proposition
+Blotout,$60,$400,Event-based,Yes (30-day),"Affordable, Fast setup"
+Hightouch,$0 (Free tier),Custom,Event-based,Yes,Warehouse-native
+Segment,$120,$120-$10K+,MTU-based,Yes (Free tier),Market leader
+mParticle,Custom,Custom,Custom,No,Mobile-focused
+Tealium,$50K/year,Custom,Event-based,No,Tag management
+RudderStack,$0 (Open-source),"$500-$1,425",Event-based,Yes (Open-source),Open-source
+BlueConic,Custom,Custom,Custom,No,Marketer-friendly
+Amperity,Custom,Custom,Profile-based,No,Enterprise scale
+ActionIQ,Custom,Custom,Profile/Event-based,No,Hybrid architecture
+Zeotap,Custom,Custom,Custom,No,"AI-powered, 3x faster"

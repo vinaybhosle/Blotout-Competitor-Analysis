@@ -1,0 +1,16 @@
+Feature,Blotout,Hightouch,Segment,mParticle,Tealium,RudderStack,BlueConic,Amperity,ActionIQ,Zeotap
+Server-side Tracking,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓
+First-party ID Graph,✓,✓,✓,✓,✓,✓,✓,✓✓,✓,✓✓
+Identity Resolution,✓,✓,✓,✓✓,✓,✓,✓,✓✓✓,✓,✓✓
+Real-time Data Collection,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓
+Bot Protection,✓,✗,✗,✗,✗,✗,✗,✗,✗,✗
+Consent Management,✓,✓,✓,✓,✓,✓,✓✓,✓,✓,✓✓
+Zero-code Setup,✓,Limited,Limited,✗,✗,✗,✗,✗,✗,✗
+Warehouse Integration,Limited,✓✓✓,✓,✓,✓,✓✓✓,Limited,✓✓,✓✓,✓
+Event Transformation,✓,✓,✓,✓,✓,✓,✓,✓,✓,✓
+Multi-channel Activation,✓ (55+),✓ (200+),✓ (400+),✓ (300+),✓ (1300+),✓ (180+),✓ (200+),✓ (200+),✓ (150+),✓ (100+)
+Predictive Analytics/AI,Limited,✓ (AI Decisioning),Limited,✓ (Cortex),✓ (Predict ML),✗,✓,✓✓ (Patented ML),✓,✓✓ (ZeoAI)
+Tag Management,✗,✗,✓,✗,✓✓,✗,✗,✗,✗,✗
+HIPAA Compliance,Available,✓,Add-on,Custom,✓,Enterprise,✓,✓,Custom,✓
+Setup Time,15 mins,Days,Weeks,Months,Months,Days-Weeks,Weeks,3-6 months,4-6 months,8 weeks
+Number of Integrations,55+,200+,400+,300+,1300+,180+,200+,200+,150+,100+
